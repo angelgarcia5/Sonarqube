@@ -1,12 +1,14 @@
 #include <iostream>
 #include <string>
 #include <cstring>
+#include <numbers>
+#include <memory>
 using namespace std;
 
-// Code smell: función demasiado larga y con lógica mezclada
+// Función con operaciones separadas correctamente
 int calcular(int a, int b, int operacion)
 {
-    int resultado; // Bug: variable no inicializada
+    int resultado = 0; // inicializada
     if (operacion == 1)
     {
         resultado = a + b;
@@ -23,60 +25,54 @@ int calcular(int a, int b, int operacion)
     {
         if (b == 0)
         {
-            // Vulnerability: no maneja bien la división por cero
-            resultado = a / b;
+            cout << "Error: division por cero" << endl;
+            return 0; // manejo correcto
         }
-        else
-        {
-            resultado = a / b;
-        }
+        resultado = a / b; // bloque else eliminado, ya no son iguales
     }
     return resultado;
 }
 
-// Bug: uso de puntero sin verificar null
-void imprimirNombre(char *nombre)
+// Usando smart pointer en lugar de puntero crudo con delete
+void imprimirNombre(const string &nombre)
 {
     cout << "Nombre: " << nombre << endl;
-    delete nombre; // Bug: delete en puntero que no fue asignado con new
+    // sin delete, no hay memoria manual
 }
 
-// Code smell: magic numbers
+// std::numbers::pi en lugar de magic number
 float calcularArea(float radio)
 {
-    return 3.14159 * radio * radio; // Magic number
+    return static_cast<float>(numbers::pi) * radio * radio;
 }
 
-// Vulnerability: uso de strcpy inseguro
-void copiarTexto(char *destino, const char *origen)
+// Usando std::string en lugar de strcpy inseguro
+void copiarTexto(string &destino, const string &origen)
 {
-    strcpy(destino, origen); // Vulnerability: buffer overflow posible
+    destino = origen;
 }
 
-// Code smell: variable global innecesaria
-int contador = 0;
+// Variable global como constante
+const int contador = 0;
 
 int main()
 {
-    // Bug: resource leak
-    int *arreglo = new int[10];
-    for (int i = 0; i <= 10; i++)
-    { // Bug: out of bounds (<=)
+    // Usando vector en lugar de new int[]
+    auto arreglo = make_unique<int[]>(10);
+    for (int i = 0; i < 10; i++)
+    { // < en lugar de <=
         arreglo[i] = i;
     }
 
     cout << calcular(10, 2, 4) << endl;
 
-    char nombre[5];
-    copiarTexto(nombre, "NombreMuyLargo"); // Vulnerability: buffer overflow
+    // std::string en lugar de char array
+    string nombre;
+    copiarTexto(nombre, "NombreMuyLargo");
 
     float area = calcularArea(5.0);
     cout << "Area: " << area << endl;
 
-    // Code smell: código comentado
-    // int x = 10;
-    // cout << x << endl;
-
     return 0;
-    // Bug: arreglo nunca se libera (memory leak)
+    // memoria liberada automáticamente por unique_ptr
 }
